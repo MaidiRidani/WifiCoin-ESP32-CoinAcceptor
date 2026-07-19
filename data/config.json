@@ -1,0 +1,51 @@
+{
+    "appName": "WiFi Koin",
+
+    "logo": "assets/logo/wifi-koin.png",
+
+    "background": "assets/background/background.png",
+
+    "supportedCoins": [
+        {
+            "value": 100,
+            "minutes": 1,
+            "image": "assets/coins/coin-100.png"
+        },
+        {
+            "value": 200,
+            "minutes": 2,
+            "image": "assets/coins/coin-200.png"
+        },
+        {
+            "value": 500,
+            "minutes": 5,
+            "image": "assets/coins/coin-500.png"
+        },
+        {
+            "value": 1000,
+            "minutes": 10,
+            "image": "assets/coins/coin-1000.png"
+        }
+    ],
+
+    "infoCard": {
+        "icon": "assets/icons/coin-stack.png",
+        "title": "Koin yang Didukung",
+        "description": [
+            "Rp100 = 1 Menit",
+            "Rp200 = 2 Menit",
+            "Rp500 = 5 Menit",
+            "Rp1000 = 10 Menit"
+        ]
+    },
+
+    "defaultUser": {
+        "id": 42,
+        "remainingTime": "03:15:00"
+    },
+
+    "api": {
+        "baseUrl": "http://192.168.88.1/api",
+        "timeout": 5000
+    }
+}

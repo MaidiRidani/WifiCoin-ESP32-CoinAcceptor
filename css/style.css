@@ -1,0 +1,701 @@
+/* =========================
+   RESET
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+
+    --bg-card: rgba(10, 15, 25, 0.78);
+
+    --border: rgba(255, 255, 255, 0.08);
+
+    --green: #00e48a;
+
+    --white: #ffffff;
+
+    --gray: #b7bcc8;
+
+    --shadow:
+        0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+body {
+
+    font-family:
+        Inter,
+        Segoe UI,
+        sans-serif;
+
+    min-height: 100vh;
+
+    color: var(--white);
+
+    background-image:
+        url("../assets/background/background.png");
+
+    background-size: cover;
+
+    background-position: center;
+
+    background-repeat: no-repeat;
+
+    display: flex;
+
+    justify-content: center;
+
+    padding: 30px 20px;
+}
+
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container {
+
+    width: 100%;
+
+    max-width: 1000px;
+
+    margin: 0 auto;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.header {
+
+    text-align: center;
+
+    margin-bottom: 25px;
+}
+
+.logo {
+
+    width: 320px;
+
+    max-width: 100%;
+
+    height: auto;
+
+    display: block;
+
+    margin: 0 auto;
+}
+
+.header h1 {
+
+    display: none;
+}
+
+
+/* =========================
+   CARD
+========================= */
+
+.card {
+
+    background: var(--bg-card);
+
+    backdrop-filter: blur(12px);
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    box-shadow: var(--shadow);
+}
+
+
+/* =========================
+   USER CARD
+========================= */
+
+.user-card {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: 35px 45px;
+
+    margin-bottom: 20px;
+}
+
+/* =========================
+   LAST COIN
+========================= */
+
+.last-coin-card {
+
+    text-align: center;
+
+    padding: 20px;
+
+    margin-bottom: 20px;
+}
+
+#lastCoin {
+
+    font-size: 2.2rem;
+
+    color: #ffd700;
+
+    margin: 10px 0;
+}
+
+#lastCoinMinutes {
+
+    color: var(--green);
+
+    font-weight: 600;
+}
+
+.user-box,
+.time-box {
+
+    flex: 1;
+
+    text-align: center;
+}
+
+.divider {
+
+    width: 1px;
+
+    height: 110px;
+
+    background: rgba(255,255,255,.08);
+
+    margin: 0 30px;
+}
+
+.label {
+
+    font-size: .9rem;
+
+    color: var(--gray);
+
+    margin-bottom: 12px;
+}
+
+#userId {
+
+    font-size: 3.5rem;
+
+    font-weight: 700;
+}
+
+#timer {
+
+    font-size: 3.8rem;
+
+    font-weight: 800;
+
+    color: var(--green);
+}
+
+.time-format {
+
+    color: var(--gray);
+
+    font-size: .85rem;
+
+    letter-spacing: 1px;
+}
+
+
+/* =========================
+   COIN SECTION
+========================= */
+
+.coin-section {
+
+    padding: 30px;
+
+    margin-bottom: 20px;
+}
+
+.section-title {
+
+    text-align: center;
+
+    color: var(--green);
+
+    margin-bottom: 10px;
+
+    font-size: 2rem;
+}
+
+.section-description {
+
+    text-align: center;
+
+    color: var(--gray);
+
+    margin-bottom: 25px;
+}
+
+.coin-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 18px;
+}
+
+.coin-card {
+
+    background:
+        rgba(255,255,255,.03);
+
+    border:
+        1px solid rgba(255,255,255,.08);
+
+    border-radius: 16px;
+
+    text-align: center;
+
+    padding: 18px;
+
+    min-height: 180px;
+
+    cursor: pointer;
+
+    transition: .3s;
+}
+
+.coin-card:hover {
+
+    transform: translateY(-4px);
+
+    border-color: var(--green);
+
+    box-shadow:
+        0 0 15px rgba(0,228,138,.15);
+}
+
+.coin-card img {
+
+    width: 65px;
+
+    height: 65px;
+
+    object-fit: contain;
+
+    margin-bottom: 15px;
+}
+
+.coin-card h3 {
+
+    font-size: 1.2rem;
+
+    margin-bottom: 8px;
+}
+
+.coin-card span {
+
+    color: var(--green);
+
+    font-weight: 600;
+}
+
+
+/* =========================
+   BUTTON
+========================= */
+
+.start-button {
+
+    width: 100%;
+
+    height: 78px;
+
+    border: none;
+
+    border-radius: 20px;
+
+    background: var(--green);
+
+    color: white;
+
+    font-size: 1.8rem;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-bottom: 20px;
+
+    transition: .3s;
+}
+
+.start-button:hover {
+
+    filter: brightness(1.05);
+}
+
+.start-button svg {
+
+    width: 26px;
+
+    height: 26px;
+}
+
+
+/* =========================
+   INFO CARD
+========================= */
+
+.info-card {
+
+    padding: 20px 25px;
+}
+
+.info-content {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 20px;
+}
+
+.info-content img {
+
+    width: 65px;
+}
+
+.info-content h3 {
+
+    font-size: 1.6rem;
+
+    margin-bottom: 8px;
+}
+
+.info-content p {
+
+    color: var(--gray);
+
+    line-height: 1.6;
+}
+
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 768px) {
+
+    .logo {
+
+        width: 380px;
+    }
+
+    .user-card {
+
+        flex-direction: column;
+
+        gap: 25px;
+    }
+
+    .divider {
+
+        width: 100%;
+
+        height: 1px;
+
+        margin: 0;
+    }
+
+    .coin-grid {
+
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+    #timer {
+
+        font-size: 3rem;
+    }
+
+    #userId {
+
+        font-size: 3rem;
+    }
+
+    .start-button {
+
+        font-size: 1.5rem;
+    }
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 480px) {
+
+    body {
+
+        padding: 15px;
+    }
+
+    .logo {
+
+        width: 350px;
+    }
+
+    .user-card {
+
+        padding: 25px;
+    }
+
+    #timer {
+
+        font-size: 2.2rem;
+    }
+
+    #userId {
+
+        font-size: 2.5rem;
+    }
+
+    .coin-card {
+
+        min-height: 150px;
+    }
+
+    .coin-card img {
+
+        width: 50px;
+
+        height: 50px;
+    }
+
+    .coin-card h3 {
+
+        font-size: 1rem;
+    }
+
+    .start-button {
+
+        height: 65px;
+
+        font-size: 1.2rem;
+    }
+
+    .info-content {
+
+        flex-direction: column;
+
+        text-align: center;
+    }
+}
+/* =========================
+   STATUS CARD
+========================= */
+
+.status-card {
+
+    text-align: center;
+
+    padding: 20px;
+
+    margin-bottom: 20px;
+}
+
+#systemStatus {
+
+    font-size: 1.8rem;
+
+    font-weight: 700;
+
+    color: var(--green);
+}
+
+.start-button:disabled {
+
+    background: #3c4350;
+
+    color: #aeb5c1;
+
+    cursor: not-allowed;
+
+    opacity: 1;
+
+    filter: none;
+
+    transform: none;
+
+    box-shadow: none;
+}
+.start-button:disabled:hover {
+
+    background: #3c4350;
+
+    filter: none;
+
+    transform: none;
+}
+
+
+/* =========================
+   MODAL
+========================= */
+
+.modal {
+
+    position: fixed;
+
+    inset: 0;
+
+    background:
+        rgba(0,0,0,.85);
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    z-index: 9999;
+}
+
+.hidden {
+
+    display: none;
+}
+
+.modal-content {
+
+    width: 90%;
+
+    max-width: 450px;
+
+    padding: 35px;
+
+    text-align: center;
+
+    border-radius: 20px;
+
+    background:
+        rgba(15,18,25,.95);
+
+    border:
+        1px solid rgba(255,255,255,.08);
+}
+
+.modal-logo {
+
+    width: 180px;
+
+    margin-bottom: 15px;
+}
+
+.modal-content h2 {
+
+    margin-bottom: 10px;
+}
+
+.modal-content p {
+
+    color: var(--gray);
+
+    margin-bottom: 25px;
+}
+
+.modal-btn {
+
+    width: 100%;
+
+    border: none;
+
+    border-radius: 12px;
+
+    padding: 15px;
+
+    font-size: 1rem;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    margin-top: 10px;
+}
+
+.primary {
+
+    background: var(--green);
+
+    color: white;
+}
+
+.secondary {
+
+    background: #3c4350;
+
+    color: white;
+}
+
+.modal-content input {
+
+    width: 100%;
+
+    padding: 15px;
+
+    border-radius: 12px;
+
+    border: 1px solid rgba(255,255,255,.08);
+
+    background: rgba(255,255,255,.05);
+
+    color: white;
+
+    margin: 20px 0;
+}
+
+.coin-card {
+
+    cursor: pointer;
+
+    background:
+        rgba(255,255,255,.03);
+
+    border:
+        1px solid rgba(255,255,255,.08);
+
+    border-radius: 16px;
+
+    text-align: center;
+
+    padding: 20px;
+
+    transition: .3s;
+
+}
+.coin-card:active {
+
+    transform: scale(.95);
+
+}
