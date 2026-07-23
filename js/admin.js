@@ -29,19 +29,67 @@ const ICONS = {
 const rp = (n) => 'Rp ' + n.toLocaleString('id-ID');
 const nf = (n) => n.toLocaleString('id-ID');
 
+/* ============ LIVE DATA FROM localStorage ============ */
+
+/** Reserved keys that are NOT user IDs */
+const RESERVED_KEYS = new Set(['wificoin_transactions']);
+
+function getAllUsers() {
+  const users = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (RESERVED_KEYS.has(key)) continue;
+    try {
+      const u = JSON.parse(localStorage.getItem(key));
+      if (u && u.userId) users.push(u);
+    } catch (e) { /* skip malformed keys */ }
+  }
+  return users;
+}
+
+function getAllTransactions() {
+  try {
+    return JSON.parse(localStorage.getItem('wificoin_transactions') || '[]');
+  } catch (e) { return []; }
+}
+
+function formatTs(ts) {
+  if (!ts) return '—';
+  return new Date(ts).toLocaleString('id-ID', { hour12: false });
+}
+
+function computeRemainingStr(u) {
+  if (!u.expiresAt || u.expiresAt <= Date.now()) return '00:00:00';
+  const secs = Math.max(0, Math.floor((u.expiresAt - Date.now()) / 1000));
+  const h = String(Math.floor(secs / 3600)).padStart(2, '0');
+  const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+  const s = String(secs % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
 /* ============ STAT CARDS ============ */
-const STATS = [
-{ label: 'Total User', value: '128', desc: 'All registered users', icon: 'users', color: 'blue' },
-{ label: 'User Active', value: '12', desc: 'Internet currently active', icon: 'userCheck', color: 'green' },
-{ label: 'User Ready', value: '23', desc: 'Ready to use', icon: 'userClock', color: 'yellow' },
-{ label: 'User Expired', value: '93', desc: 'Session expired', icon: 'userX', color: 'red' },
-{ label: 'Total Coin', value: rp(1850000), desc: 'Total coin received', icon: 'coins', color: 'purple' },
-{ label: 'Total Minutes', value: nf(18250), desc: 'Total minutes provided', icon: 'clock', color: 'blue' },
-{ label: 'Total Transactions', value: '356', desc: 'Total coin transactions', icon: 'receipt', color: 'cyan' },
-{ label: 'Average per User', value: rp(14453), desc: 'Average coin per user', icon: 'trending', color: 'yellow' }];
-
-
 function renderStats() {
+  const users = getAllUsers();
+  const now = Date.now();
+  const active = users.filter(u => u.expiresAt && u.expiresAt > now);
+  const ready = users.filter(u => u.status === 'ready' && !(u.expiresAt && u.expiresAt > now));
+  const expired = users.filter(u => u.status === 'expired' || (!u.expiresAt || u.expiresAt <= now));
+  const totalCoin = users.reduce((s, u) => s + (u.totalCoin || 0), 0);
+  const totalMinutes = users.reduce((s, u) => s + (u.totalMinutes || 0), 0);
+  const totalTx = users.reduce((s, u) => s + (u.txCount || 0), 0);
+  const avgPerUser = users.length ? Math.round(totalCoin / users.length) : 0;
+
+  const STATS = [
+    { label: 'Total User', value: String(users.length), desc: 'All registered users', icon: 'users', color: 'blue' },
+    { label: 'User Active', value: String(active.length), desc: 'Internet currently active', icon: 'userCheck', color: 'green' },
+    { label: 'User Ready', value: String(ready.length), desc: 'Ready to use', icon: 'userClock', color: 'yellow' },
+    { label: 'User Expired', value: String(expired.length), desc: 'Session expired', icon: 'userX', color: 'red' },
+    { label: 'Total Coin', value: rp(totalCoin), desc: 'Total coin received', icon: 'coins', color: 'purple' },
+    { label: 'Total Minutes', value: nf(totalMinutes), desc: 'Total minutes provided', icon: 'clock', color: 'blue' },
+    { label: 'Total Transactions', value: String(totalTx), desc: 'Total coin transactions', icon: 'receipt', color: 'cyan' },
+    { label: 'Average per User', value: rp(avgPerUser), desc: 'Average coin per user', icon: 'trending', color: 'yellow' }
+  ];
+
   document.getElementById('statGrid').innerHTML = STATS.map((s) => `
     <div class="stat-card">
       <div class="stat-card__top">
@@ -79,34 +127,39 @@ function renderMachines() {
 }
 
 /* ============ USER MONITORING ============ */
-const USERS = [
-{ id: 'A1B2C3D4', status: 'active', net: true, remaining: '00:45:32', last: 1000, total: 55000, minutes: 550, updated: '10:24:10', createdAt: '15 May 2025 08:12:33', updatedFull: '15 May 2025 10:24:10', lastFull: 'Rp 1.000 (15 May 2025 10:24)', tx: 15 },
-{ id: 'E5F6G7H8', status: 'ready', net: false, remaining: '00:00:00', last: 2000, total: 20000, minutes: 200, updated: '10:10:21', createdAt: '15 May 2025 07:40:10', updatedFull: '15 May 2025 10:10:21', lastFull: 'Rp 2.000 (15 May 2025 10:10)', tx: 8 },
-{ id: 'I9J0K1L2', status: 'expired', net: false, remaining: '00:00:00', last: 1000, total: 15000, minutes: 150, updated: '09:45:03', createdAt: '15 May 2025 06:22:00', updatedFull: '15 May 2025 09:45:03', lastFull: 'Rp 1.000 (15 May 2025 09:45)', tx: 6 },
-{ id: 'M3N4O5P6', status: 'active', net: true, remaining: '01:12:11', last: 5000, total: 75000, minutes: 750, updated: '10:20:55', createdAt: '15 May 2025 05:11:12', updatedFull: '15 May 2025 10:20:55', lastFull: 'Rp 5.000 (15 May 2025 10:20)', tx: 20 },
-{ id: 'Q7R8S9T0', status: 'expired', net: false, remaining: '00:00:00', last: 500, total: 5000, minutes: 50, updated: '08:15:42', createdAt: '15 May 2025 04:03:30', updatedFull: '15 May 2025 08:15:42', lastFull: 'Rp 500 (15 May 2025 08:15)', tx: 3 }];
-
+let currentUsers = [];
 
 function renderUsers(list) {
-  document.getElementById('userTableBody').innerHTML = list.map((u, i) => `
-    <tr data-id="${u.id}">
+  currentUsers = list;
+  const tbody = document.getElementById('userTableBody');
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:2rem;opacity:0.5;">No users found in storage.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map((u, i) => {
+    const status = (u.expiresAt && u.expiresAt > Date.now()) ? 'active'
+                  : (u.status === 'ready') ? 'ready' : 'expired';
+    const netOn = status === 'active';
+    const remaining = computeRemainingStr(u);
+    return `<tr data-id="${u.userId}">
       <td>${i + 1}</td>
-      <td class="mono">${u.id}</td>
-      <td><span class="badge badge--${u.status}">${u.status}</span></td>
+      <td class="mono">${u.userId}</td>
+      <td><span class="badge badge--${status}">${status}</span></td>
       <td>
-        <span class="net net--${u.net ? 'on' : 'off'}"><span class="net__dot"></span>${u.net ? 'ON' : 'OFF'}</span>
+        <span class="net net--${netOn ? 'on' : 'off'}"><span class="net__dot"></span>${netOn ? 'ON' : 'OFF'}</span>
       </td>
-      <td class="mono ${u.net ? 'text-green' : ''}">${u.remaining}</td>
-      <td class="mono">${rp(u.last)}</td>
-      <td class="mono">${rp(u.total)}</td>
-      <td class="mono">${nf(u.minutes)}</td>
-      <td class="mono">${u.updated}</td>
-      <td><button class="eye-btn" data-id="${u.id}" aria-label="View ${u.id}">${ICONS.eye}</button></td>
-    </tr>`).join('');
+      <td class="mono ${netOn ? 'text-green' : ''}">${remaining}</td>
+      <td class="mono">${rp(u.lastCoin || 0)}</td>
+      <td class="mono">${rp(u.totalCoin || 0)}</td>
+      <td class="mono">${nf(u.totalMinutes || 0)}</td>
+      <td class="mono">${formatTs(u.createdAt).split(',')[0] || '—'}</td>
+      <td><button class="eye-btn" data-id="${u.userId}" aria-label="View ${u.userId}">${ICONS.eye}</button></td>
+    </tr>`;
+  }).join('');
 
   document.querySelectorAll('.eye-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const user = USERS.find((x) => x.id === btn.dataset.id);
+      const user = currentUsers.find((x) => x.userId === btn.dataset.id);
       if (user) renderDetail(user);
     });
   });
@@ -114,23 +167,25 @@ function renderUsers(list) {
 
 /* ============ USER DETAIL ============ */
 function renderDetail(u) {
-  document.getElementById('detailId').textContent = u.id;
+  const uid = u.userId || u.id;
+  document.getElementById('detailId').textContent = uid;
+  const status = (u.expiresAt && u.expiresAt > Date.now()) ? 'active'
+                : (u.status === 'ready') ? 'ready' : 'expired';
   const badge = document.getElementById('detailBadge');
-  badge.textContent = u.status;
-  badge.className = `badge badge--${u.status}`;
+  badge.textContent = status;
+  badge.className = `badge badge--${status}`;
 
   const rows = [
-  { icon: 'idCard', label: 'User ID', value: u.id },
-  { icon: 'calendar', label: 'Created At', value: u.createdAt },
-  { icon: 'clock', label: 'Updated At', value: u.updatedFull },
-  { icon: 'activity', label: 'Status', value: `<span class="text-green">${u.status}</span>` },
-  { icon: 'wifi', label: 'Internet Status', value: `<span class="text-green">${u.net ? 'Active' : 'Inactive'}</span>` },
-  { icon: 'clock', label: 'Remaining Time', value: u.remaining },
-  { icon: 'coins', label: 'Last Coin', value: u.lastFull },
-  { icon: 'coins', label: 'Total Coin', value: rp(u.total) },
-  { icon: 'clock', label: 'Total Minutes', value: nf(u.minutes) },
-  { icon: 'receipt', label: 'Total Transactions', value: u.tx }];
-
+    { icon: 'idCard', label: 'User ID', value: uid },
+    { icon: 'calendar', label: 'Created At', value: formatTs(u.createdAt) },
+    { icon: 'clock', label: 'Updated At', value: '—' },
+    { icon: 'activity', label: 'Status', value: `<span class="text-green">${status}</span>` },
+    { icon: 'wifi', label: 'Internet Status', value: `<span class="text-green">${status === 'active' ? 'Active' : 'Inactive'}</span>` },
+    { icon: 'clock', label: 'Remaining Time', value: computeRemainingStr(u) },
+    { icon: 'coins', label: 'Last Coin', value: rp(u.lastCoin || 0) },
+    { icon: 'coins', label: 'Total Coin', value: rp(u.totalCoin || 0) },
+    { icon: 'clock', label: 'Total Minutes', value: nf(u.totalMinutes || 0) },
+    { icon: 'receipt', label: 'Total Transactions', value: u.txCount || 0 }];
 
   document.getElementById('detailList').innerHTML = rows.map((r) => `
     <li>
@@ -140,36 +195,58 @@ function renderDetail(u) {
 }
 
 /* ============ TRANSACTION HISTORY ============ */
-const TRANSACTIONS = [
-{ time: '15 May 2025 10:24:00', coin: 1000, add: 10, total: 550 },
-{ time: '15 May 2025 10:10:20', coin: 2000, add: 20, total: 540 },
-{ time: '15 May 2025 09:40:15', coin: 5000, add: 50, total: 520 },
-{ time: '15 May 2025 09:20:45', coin: 1000, add: 10, total: 470 },
-{ time: '15 May 2025 08:55:30', coin: 2000, add: 20, total: 460 }];
-
-
 function renderTransactions() {
-  document.getElementById('txTableBody').innerHTML = TRANSACTIONS.map((t, i) => `
+  const txLog = getAllTransactions().slice().reverse().slice(0, 50);
+  const tbody = document.getElementById('txTableBody');
+  if (txLog.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;opacity:0.5;">No transactions recorded yet.</td></tr>';
+    return;
+  }
+  // Running cumulative total (reverse again to go chronological)
+  let cumulative = 0;
+  const withTotal = txLog.slice().reverse().map(t => { cumulative += t.minutes; return { ...t, cumulative }; }).reverse();
+  tbody.innerHTML = withTotal.map((t, i) => `
     <tr>
       <td>${i + 1}</td>
-      <td class="mono">${t.time}</td>
-      <td class="mono">${rp(t.coin)}</td>
-      <td class="mono">${t.add}</td>
-      <td class="mono">${nf(t.total)}</td>
+      <td class="mono">${formatTs(t.timestamp)}</td>
+      <td class="mono">${rp(t.value)}</td>
+      <td class="mono">${t.minutes}</td>
+      <td class="mono">${nf(withTotal[withTotal.length - 1].cumulative - (withTotal[i + 1] ? withTotal[i + 1].cumulative : 0) + withTotal[i].cumulative)}</td>
     </tr>`).join('');
 }
 
 /* ============ USAGE STATISTICS ============ */
-const USAGE = [
-{ label: 'Most Used Coin', value: rp(1000), sub: '138 Transactions', icon: 'coins', color: 'purple' },
-{ label: 'Largest Transaction', value: rp(10000), sub: '100 Minutes', icon: 'target', color: 'yellow' },
-{ label: 'Average Coin', value: rp(5197), sub: 'Per Transaction', icon: 'trending', color: 'green' },
-{ label: 'Average Minutes', value: '51.26', sub: 'Per Transaction', icon: 'userCheck', color: 'blue' },
-{ label: 'Top User by Coin', value: 'D4E5F6G7', sub: rp(120000), icon: 'award', color: 'red' },
-{ label: 'Top User by Minutes', value: 'H8I9J0K1', sub: '1.200 Minutes', icon: 'award', color: 'cyan' }];
-
-
 function renderUsage() {
+  const txLog = getAllTransactions();
+  const users = getAllUsers();
+  if (txLog.length === 0) {
+    document.getElementById('usageGrid').innerHTML = '<p style="opacity:0.5;text-align:center;padding:1rem;">No usage data yet.</p>';
+    return;
+  }
+  // Most used coin
+  const coinCounts = {};
+  txLog.forEach(t => { coinCounts[t.value] = (coinCounts[t.value] || 0) + 1; });
+  const mostUsedCoin = Object.entries(coinCounts).sort((a, b) => b[1] - a[1])[0];
+  // Largest transaction
+  const largestTx = txLog.reduce((max, t) => t.value > max.value ? t : max, txLog[0]);
+  // Averages
+  const totalTxCoin = txLog.reduce((s, t) => s + t.value, 0);
+  const totalTxMin = txLog.reduce((s, t) => s + t.minutes, 0);
+  const avgCoin = Math.round(totalTxCoin / txLog.length);
+  const avgMin = (totalTxMin / txLog.length).toFixed(1);
+  // Top users
+  const topByCoin = users.sort((a, b) => (b.totalCoin || 0) - (a.totalCoin || 0))[0];
+  const topByMin = users.slice().sort((a, b) => (b.totalMinutes || 0) - (a.totalMinutes || 0))[0];
+
+  const USAGE = [
+    { label: 'Most Used Coin', value: rp(Number(mostUsedCoin[0])), sub: `${mostUsedCoin[1]} Transactions`, icon: 'coins', color: 'purple' },
+    { label: 'Largest Transaction', value: rp(largestTx.value), sub: `${largestTx.minutes} Minutes`, icon: 'target', color: 'yellow' },
+    { label: 'Average Coin', value: rp(avgCoin), sub: 'Per Transaction', icon: 'trending', color: 'green' },
+    { label: 'Average Minutes', value: avgMin, sub: 'Per Transaction', icon: 'userCheck', color: 'blue' },
+    { label: 'Top User by Coin', value: topByCoin ? topByCoin.userId : '—', sub: topByCoin ? rp(topByCoin.totalCoin || 0) : '—', icon: 'award', color: 'red' },
+    { label: 'Top User by Minutes', value: topByMin ? topByMin.userId : '—', sub: topByMin ? `${nf(topByMin.totalMinutes || 0)} Minutes` : '—', icon: 'award', color: 'cyan' }
+  ];
+
   document.getElementById('usageGrid').innerHTML = USAGE.map((u) => `
     <div class="usage-card">
       <div class="usage-card__icon ic-${u.color}">${ICONS[u.icon]}</div>
@@ -180,23 +257,21 @@ function renderUsage() {
 }
 
 /* ============ RECENT ACTIVITY ============ */
-const ACTIVITY = [
-{ time: '15 May 2025 10:24:00', user: 'A1B2C3D4', coin: 1000, min: 10 },
-{ time: '15 May 2025 10:10:20', user: 'E5F6G7H8', coin: 2000, min: 20 },
-{ time: '15 May 2025 10:05:15', user: 'M3N4O5P6', coin: 5000, min: 50 },
-{ time: '15 May 2025 09:58:40', user: 'A1B2C3D4', coin: 1000, min: 10 },
-{ time: '15 May 2025 09:45:22', user: 'I9J0K1L2', coin: 500, min: 5 }];
-
-
 function renderActivity() {
-  document.getElementById('timeline').innerHTML = ACTIVITY.map((a) => `
+  const txLog = getAllTransactions().slice().reverse().slice(0, 10);
+  const el = document.getElementById('timeline');
+  if (txLog.length === 0) {
+    el.innerHTML = '<li style="opacity:0.5;list-style:none;padding:1rem;">No activity recorded yet.</li>';
+    return;
+  }
+  el.innerHTML = txLog.map((a) => `
     <li>
       <div class="tl-icon ic-purple">${ICONS.coins}</div>
       <div class="tl-body">
-        <div class="tl-time">${a.time}</div>
-        <div class="tl-text">User <strong>${a.user}</strong> inserted ${rp(a.coin)}</div>
+        <div class="tl-time">${formatTs(a.timestamp)}</div>
+        <div class="tl-text">User <strong>${a.userId}</strong> inserted ${rp(a.value)}</div>
       </div>
-      <span class="tl-min">+${a.min} min</span>
+      <span class="tl-min">+${a.minutes} min</span>
     </li>`).join('');
 }
 
@@ -213,21 +288,55 @@ function bindSearch() {
   const input = document.getElementById('userSearch');
   input.addEventListener('input', () => {
     const q = input.value.trim().toLowerCase();
-    const filtered = USERS.filter((u) => u.id.toLowerCase().includes(q));
+    const users = getAllUsers();
+    const filtered = users.filter((u) => u.userId.toLowerCase().includes(q));
     renderUsers(filtered);
     document.getElementById('userCount').textContent =
-    `Showing ${filtered.length ? 1 : 0} to ${filtered.length} of 128 users`;
+      `Showing ${filtered.length} of ${users.length} users`;
   });
 }
 
 function bindNav() {
+  const VIEW_TITLES = {
+    'overview': 'Dashboard Overview',
+    'machine-status': 'Machine Status',
+    'user-monitoring': 'User Monitoring',
+    'transactions': 'Transaction History',
+    'activity': 'Activity & Statistics',
+    'settings': 'Settings'
+  };
+
   document.querySelectorAll('.nav__item').forEach((item) => {
     item.addEventListener('click', (e) => {
       e.preventDefault();
+      const viewId = item.dataset.view;
+
+      // Update active nav item
       document.querySelectorAll('.nav__item').forEach((n) => n.classList.remove('nav__item--active'));
       item.classList.add('nav__item--active');
+
+      // Hide all views, show the target
+      document.querySelectorAll('.view').forEach((v) => v.classList.remove('view--active'));
+      const targetView = document.getElementById('view-' + viewId);
+      if (targetView) targetView.classList.add('view--active');
+
+      // Update topbar title
+      const titleEl = document.getElementById('topbarTitle');
+      if (titleEl) titleEl.textContent = VIEW_TITLES[viewId] || viewId;
     });
   });
+}
+
+function refreshAll() {
+  const users = getAllUsers();
+  renderStats();
+  renderUsers(users);
+  if (users.length > 0) renderDetail(users[0]);
+  renderTransactions();
+  renderUsage();
+  renderActivity();
+  const count = document.getElementById('userCount');
+  if (count) count.textContent = `Showing ${users.length} of ${users.length} users`;
 }
 
 function bindRefresh() {
@@ -239,23 +348,45 @@ function bindRefresh() {
       { duration: 500, easing: 'ease-in-out' }
     );
     document.getElementById('userSearch').value = '';
-    renderUsers(USERS);
-    document.getElementById('userCount').textContent = 'Showing 1 to 5 of 128 users';
+    refreshAll();
   });
 }
 
 /* ============ INIT ============ */
 document.addEventListener('DOMContentLoaded', () => {
-  renderStats();
+  refreshAll();
   renderMachines();
-  renderUsers(USERS);
-  renderDetail(USERS[0]);
-  renderTransactions();
-  renderUsage();
-  renderActivity();
   bindSearch();
   bindNav();
   bindRefresh();
   tickClock();
   setInterval(tickClock, 1000);
+
+  // Auto-refresh dashboard data every 5 seconds
+  setInterval(refreshAll, 5000);
+
+  // Load config and connect WebSocket
+  fetch('data/config.json')
+    .then(response => response.json())
+    .then(cfg => {
+        window.config = cfg;
+        if (window.wifiCoinApi) {
+          window.wifiCoinApi.init();
+        }
+    })
+    .catch(err => console.error('Failed to load config', err));
+
+  window.addEventListener('wsStatusChanged', (e) => {
+    const wsMachine = MACHINES.find(m => m.name === 'WebSocket');
+    if (wsMachine) {
+      if (e.detail.status === 'CONNECTED') {
+        wsMachine.pill = 'CONNECTED';
+        wsMachine.pillClass = 'connected';
+      } else {
+        wsMachine.pill = 'DISCONNECTED';
+        wsMachine.pillClass = 'expired';
+      }
+      renderMachines();
+    }
+  });
 });

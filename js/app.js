@@ -20,7 +20,15 @@ const appState = {
 
     lastCoin: null,
 
-    status: "expired"
+    status: "expired",
+
+    totalCoin: 0,
+
+    totalMinutes: 0,
+
+    txCount: 0,
+
+    createdAt: null
 
 };
 
@@ -66,6 +74,14 @@ function initializeApp() {
     updateTimerDisplay();
 
     updateStartButton();
+
+    if (window.wifiCoinApi) {
+        window.wifiCoinApi.init();
+        window.addEventListener("coinInserted", (e) => {
+            console.log("WebSocket event received coin:", e.detail.value);
+            processCoin(e.detail.value);
+        });
+    }
 
 }
 
@@ -170,8 +186,19 @@ function saveUser() {
             appState.cleanupAt,
 
         status:
-            appState.status
-        
+            appState.status,
+
+        totalCoin:
+            appState.totalCoin,
+
+        totalMinutes:
+            appState.totalMinutes,
+
+        txCount:
+            appState.txCount,
+
+        createdAt:
+            appState.createdAt
 
     };
 
@@ -221,6 +248,11 @@ function loadUser(userId) {
 
     appState.cleanupAt =
         user.cleanupAt;
+
+    appState.totalCoin = user.totalCoin || 0;
+    appState.totalMinutes = user.totalMinutes || 0;
+    appState.txCount = user.txCount || 0;
+    appState.createdAt = user.createdAt || null;
 
     if (
 
@@ -450,6 +482,10 @@ function setupIdButtons() {
                 generateUserId();
 
             appState.userId = id;
+            appState.totalCoin = 0;
+            appState.totalMinutes = 0;
+            appState.txCount = 0;
+            appState.createdAt = Date.now();
             saveUser();
 
             document.getElementById(
@@ -722,6 +758,25 @@ function processCoin(value) {
     );
 
 }
+
+    // Update cumulative stats
+    appState.totalCoin = (appState.totalCoin || 0) + value;
+    appState.totalMinutes = (appState.totalMinutes || 0) + coin.minutes;
+    appState.txCount = (appState.txCount || 0) + 1;
+
+    // Save transaction log entry to a central localStorage key
+    const txKey = "wificoin_transactions";
+    const txLog = JSON.parse(localStorage.getItem(txKey) || "[]");
+    txLog.push({
+        userId: appState.userId,
+        value: value,
+        minutes: coin.minutes,
+        timestamp: Date.now()
+    });
+    // Cap log at 200 most recent entries to avoid bloating storage
+    if (txLog.length > 200) txLog.splice(0, txLog.length - 200);
+    localStorage.setItem(txKey, JSON.stringify(txLog));
+
     updateStartButton();
     saveUser();
 

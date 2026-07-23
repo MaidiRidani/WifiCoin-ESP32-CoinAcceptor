@@ -136,28 +136,35 @@ svg { width: 100%; height: 100%; display: block; }
 }
 .live__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.6s infinite; }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
-/* ============ CONTENT GRID ============ */
+/* ============ VIEW SYSTEM ============ */
 .content {
   flex: 1;
   padding: 22px;
+  overflow-y: auto;
+}
+/* Each view is hidden by default, active one shown */
+.view { display: none; }
+.view--active { display: contents; }
+
+/* Views that render as a grid need special treatment */
+#view-overview.view--active,
+#view-user-monitoring.view--active {
   display: grid;
   grid-template-columns: 1fr 340px;
-  grid-template-areas:
-    "overview   machine"
-    "monitoring detail"
-    "bottom     bottom";
   gap: 20px;
   align-content: start;
 }
-.panel--overview { grid-area: overview; }
-.panel--machine { grid-area: machine; }
-.panel--monitoring { grid-area: monitoring; }
-.panel--detail { grid-area: detail; }
+#view-activity.view--active {
+  display: block;
+}
 .bottom-row {
-  grid-area: bottom;
   display: grid;
-  grid-template-columns: 1fr 1fr 340px;
+  grid-template-columns: 1fr 340px;
   gap: 20px;
+}
+/* Full-width panels (used in single-panel views) */
+.panel--full {
+  width: 100%;
 }
 /* PANEL base */
 .panel {
