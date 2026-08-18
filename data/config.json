@@ -43,9 +43,11 @@
         "id": 42,
         "remainingTime": "03:15:00"
     },
-
+    
     "api": {
         "baseUrl": "http://192.168.88.1/api",
+        "wsUrl": "ws://localhost:8081",
+        "wsProductionUrl": "ws://192.168.88.1/ws",
         "timeout": 5000
     }
 }

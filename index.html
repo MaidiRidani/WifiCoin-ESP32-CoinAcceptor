@@ -67,6 +67,155 @@
     </div>
 
 </div>
+<!-- Coin Machine Modal -->
+<div id="coinMachineModal" class="modal hidden">
+
+    <div class="modal-content coin-machine-modal-content">
+
+        <img
+            src="assets/logo/wifi-koin.png"
+            alt="WiFi Koin"
+            class="modal-logo">
+            
+        <!-- Informasi akun saat ini -->
+        <div class="coin-machine-account-info">
+
+            <div class="coin-machine-info-item">
+
+                <span>
+                    SISA WAKTU INTERNET
+                </span>
+
+                <strong id="coinMachineRemainingTime">
+                    00:00:00
+                </strong>
+
+            </div>
+
+
+            <div class="coin-machine-info-item">
+
+                <span>
+                    KOIN TERAKHIR
+                </span>
+
+                <strong id="coinMachineLastCoin">
+                    -
+                </strong>
+
+                <small id="coinMachineLastCoinMinutes">
+                    Menunggu koin...
+                </small>
+
+            </div>
+
+        </div>
+        <h2>
+            AKSES MESIN KOIN
+        </h2>
+
+        <p>
+            Mesin koin sedang diaktifkan
+        </p>
+
+        <!-- User ID -->
+        <div class="coin-machine-user">
+
+            <span>
+                USER ID
+            </span>
+
+            <strong id="coinMachineUserId">
+                -
+            </strong>
+
+        </div>
+
+
+        <!-- Countdown -->
+        <div class="coin-machine-time">
+
+            <span>
+                WAKTU INPUT KOIN
+            </span>
+
+            <strong id="coinMachineCountdown">
+                01:00
+            </strong>
+
+            <small>
+                MASUKKAN KOIN SEBELUM WAKTU HABIS
+            </small>
+
+        </div>
+
+
+        <!-- Status -->
+        <p class="coin-machine-instruction">
+            Silakan masukkan koin ke mesin
+        </p>
+
+
+        <!-- Finish Button -->
+        <button
+            id="coinMachineFinishButton"
+            class="coin-access-button">
+
+            SELESAI
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================
+     MODAL MESIN SEDANG DIGUNAKAN
+========================================= -->
+
+<div id="coinMachineBusyModal" class="modal hidden">
+
+    <div class="modal-content coin-busy-modal">
+
+        <div class="coin-busy-icon">
+            !
+        </div>
+
+        <h2>Mesin Sedang Digunakan</h2>
+
+        <p class="coin-busy-description">
+            Mesin koin saat ini sedang digunakan oleh pengguna lain.
+        </p>
+
+        <div class="coin-busy-user-box">
+
+            <span class="coin-busy-label">
+                USER ID AKTIF
+            </span>
+
+            <strong id="coinBusyUserId">
+                -
+            </strong>
+
+        </div>
+
+        <p class="coin-busy-info">
+            Silakan tunggu sampai pengguna tersebut selesai
+            menggunakan mesin.
+        </p>
+
+        <button
+            id="coinBusyCloseButton"
+            class="modal-btn secondary coin-busy-close">
+
+            MENGERTI
+
+        </button>
+
+    </div>
+
+</div>
 
     <main class="container">
 
@@ -162,6 +311,17 @@
 
         </section>
 
+        <!-- Button Akses Mesin -->
+        <button
+            id="coinAccessButton"
+            class="coin-access-button">
+
+            <span>
+                Gunakan Mesin
+            </span>
+
+        </button>
+
         <!-- Start Button -->
         <button
             id="startButton"
@@ -218,9 +378,11 @@
 
     </main>
 
-    <script src="js/api.js"></script>
+
     <script src="js/timer.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/coinMachinebox.js"></script>
 
 </body>
 

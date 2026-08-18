@@ -20,7 +20,15 @@ const appState = {
 
     lastCoin: null,
 
-    status: "expired"
+    status: "expired",
+
+    totalCoin: 0, //faris
+
+    totalMinutes: 0, //faris
+
+    txCount: 0, //faris
+
+    createdAt: null //faris
 
 };
 
@@ -68,6 +76,9 @@ function initializeApp() {
     updateStartButton();
 
 }
+    if (window.wifiCoinApi) {
+        window.wifiCoinApi.init();
+    }
 
 /*
 =================================
@@ -170,7 +181,19 @@ function saveUser() {
             appState.cleanupAt,
 
         status:
-            appState.status
+            appState.status,
+
+        totalCoin:
+            appState.totalCoin,//faris
+
+        totalMinutes:
+            appState.totalMinutes,//faris
+
+        txCount:
+            appState.txCount,//faris    
+
+        createdAt:
+            appState.createdAt//faris
         
 
     };
@@ -221,6 +244,11 @@ function loadUser(userId) {
 
     appState.cleanupAt =
         user.cleanupAt;
+
+    appState.totalCoin = user.totalCoin || 0; //faris
+    appState.totalMinutes = user.totalMinutes || 0; //faris
+    appState.txCount = user.txCount || 0; //faris
+    appState.createdAt = user.createdAt || null; //faris
 
     if (
 
@@ -436,6 +464,13 @@ function setupIdButtons() {
                 .classList.add(
                     "hidden"
                 );
+                // =====================================
+                // AKTIFKAN POLLING ESP32
+                // =====================================
+
+                window.dispatchEvent(
+                    new CustomEvent("userIdActivated")
+                );
 
         }
 
@@ -450,6 +485,10 @@ function setupIdButtons() {
                 generateUserId();
 
             appState.userId = id;
+            appState.totalCoin = 0; //faris
+            appState.totalMinutes = 0;//faris
+            appState.txCount = 0;//faris
+            appState.createdAt = Date.now();//faris
             saveUser();
 
             document.getElementById(
@@ -464,6 +503,14 @@ function setupIdButtons() {
                 "expired"
             );
             saveUser();
+
+            // =====================================
+            // AKTIFKAN POLLING ESP32
+            // =====================================
+
+            window.dispatchEvent(
+                new CustomEvent("userIdActivated")
+            );
 
         }
     );
@@ -546,10 +593,9 @@ function renderCoins() {
             card.addEventListener(
                 "click",
                 () => {
-
-                    processCoin(
-                        coin.value
-                    );
+                console.log(
+                    `Koin Rp${coin.value} hanya sebagai informasi.`
+                );
 
                 }
             );
@@ -663,77 +709,6 @@ document.addEventListener(
 
     }
 );
-
-
-function processCoin(value) {
-    if (!appState.userId) {
-
-    alert(
-        "Silakan generate ID terlebih dahulu"
-    );
-
-    return;
-
-}
-    const coin =
-        config.supportedCoins.find(
-            item => item.value === value
-        );
-
-    if (!coin) {
-
-        console.error(
-            "Koin tidak dikenal"
-        );
-
-        return;
-
-    }
-    appState.cleanupAt = null;
-
-    appState.lastCoin = value;
-    updateLastCoin(
-    value,
-    coin.minutes
-);
-    if (
-        !appState.internetActive
-    ) {
-
-        setStatus("ready");
-
-    }
-
-    if (
-    appState.internetActive &&
-    appState.expiresAt
-) {
-
-    appState.expiresAt +=
-
-        coin.minutes *
-        60 *
-        1000;
-
-} else {
-
-    addMinutes(
-        coin.minutes
-    );
-
-}
-    updateStartButton();
-    saveUser();
-
-    console.log(
-        `Rp${value} diterima`
-    );
-
-    console.log(
-        `+${coin.minutes} menit`
-    );
-
-}
 
 
 function updateLastCoin(value, minutes) {
