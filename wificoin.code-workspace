@@ -1,0 +1,19 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../../WEBcoinwifi-20260613T135929Z-3-001"
+		},
+		{
+			"path": "../../PersonalPortofolioWeb/personal-webportofolio"
+		},
+		{
+			"path": "../Python"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "wificoin"
+	}
+}

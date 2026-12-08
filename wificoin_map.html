@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>WiFiCoin System Map</title>
+
+<style>
+
+body {
+    margin: 0;
+    padding: 40px;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #111827;
+    color: white;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.flow {
+    width: 650px;
+    max-width: 90%;
+    margin: auto;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.node {
+    width: 500px;
+    max-width: 90%;
+
+    padding: 20px;
+
+    box-sizing: border-box;
+
+    border-radius: 12px;
+
+    text-decoration: none;
+
+    color: white;
+
+    transition:
+        transform 0.15s,
+        box-shadow 0.15s;
+}
+
+.code-node {
+    background: #1d4ed8;
+    cursor: pointer;
+}
+
+.code-node:hover {
+    transform: scale(1.03);
+    box-shadow:
+        0 0 20px rgba(59, 130, 246, 0.6);
+}
+
+.hardware-node {
+    background: #b45309;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: bold;
+
+    margin-bottom: 12px;
+}
+
+.file {
+    font-family: monospace;
+    font-size: 15px;
+
+    background: rgba(0,0,0,0.25);
+
+    padding: 8px;
+
+    border-radius: 6px;
+
+    margin-bottom: 10px;
+}
+
+.file span {
+    opacity: 0.8;
+}
+
+.description {
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+.arrow {
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<h1>WiFiCoin System Map</h1>
+
+<div class="flow">
+
+
+        <a class="node code-node"
+           href="vscode://file/D:/GitHub/wificoin/js/app.js:309:1"
+           title="Open in VS Code">
+
+            <div class="title">User klik Mulai Mesin</div>
+
+            
+        <div class="file">
+            js/app.js
+            <br>
+            <span>line 309</span>
+        </div>
+        
+
+            <div class="description">
+                Memulai proses penggunaan coin machine
+            </div>
+
+        </a>
+        
+        <div class="arrow">↓</div>
+        
+        <a class="node code-node"
+           href="vscode://file/D:/GitHub/wificoin/js/api.js:120:1"
+           title="Open in VS Code">
+
+            <div class="title">Web meminta ESP32 membuka gate</div>
+
+            
+        <div class="file">
+            js/api.js
+            <br>
+            <span>line 120</span>
+        </div>
+        
+
+            <div class="description">
+                Mengirim request ke ESP32
+            </div>
+
+        </a>
+        
+        <div class="arrow">↓</div>
+        
+        <a class="node code-node"
+           href="vscode://file/D:/GitHub/wificoin/ESP32/main.ino:450:1"
+           title="Open in VS Code">
+
+            <div class="title">ESP32 menerima request</div>
+
+            
+        <div class="file">
+            ESP32/main.ino
+            <br>
+            <span>line 450</span>
+        </div>
+        
+
+            <div class="description">
+                Handler endpoint membuka gate
+            </div>
+
+        </a>
+        
+        <div class="arrow">↓</div>
+        
+    <div class="node hardware-node">
+
+        <div class="title">Gate Coin Machine terbuka</div>
+
+        <div class="description">
+            Hardware coin machine
+        </div>
+
+    </div>
+    
+        <div class="arrow">↓</div>
+        
+        <a class="node code-node"
+           href="vscode://file/D:/GitHub/wificoin/ESP32/main.ino:520:1"
+           title="Open in VS Code">
+
+            <div class="title">ESP32 mendeteksi koin</div>
+
+            
+        <div class="file">
+            ESP32/main.ino
+            <br>
+            <span>line 520</span>
+        </div>
+        
+
+            <div class="description">
+                Coin pulse/event diterima
+            </div>
+
+        </a>
+        
+        <div class="arrow">↓</div>
+        
+        <a class="node code-node"
+           href="vscode://file/D:/GitHub/wificoin/js/app.js:380:1"
+           title="Open in VS Code">
+
+            <div class="title">Web menerima coin event</div>
+
+            
+        <div class="file">
+            js/app.js
+            <br>
+            <span>line 380</span>
+        </div>
+        
+
+            <div class="description">
+                Memproses event koin
+            </div>
+
+        </a>
+        
+        <div class="arrow">↓</div>
+        
+        <a class="node code-node"
+           href="vscode://file/D:/GitHub/wificoin/js/timer.js:80:1"
+           title="Open in VS Code">
+
+            <div class="title">Timer bertambah</div>
+
+            
+        <div class="file">
+            js/timer.js
+            <br>
+            <span>line 80</span>
+        </div>
+        
+
+            <div class="description">
+                Menambahkan waktu penggunaan
+            </div>
+
+        </a>
+        
+
+</div>
+
+</body>
+
+</html>

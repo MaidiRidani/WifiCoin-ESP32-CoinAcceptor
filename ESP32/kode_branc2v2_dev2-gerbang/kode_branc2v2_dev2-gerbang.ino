@@ -2,12 +2,12 @@
 #include <WebServer.h>
 
 // ========================================
-// PIN & WIFI
-// ========================================
 
 #define GATE_PIN 22
 
-const byte coinPin = 4;
+const byte coinPin = 4;// PIN & WIFI
+// ========================================
+
 
 const char* WIFI_SSID = "REDMI";
 const char* WIFI_PASSWORD = "4sahabat";
@@ -16,7 +16,6 @@ const char* WIFI_PASSWORD = "4sahabat";
 IPAddress local_IP(10, 255, 146, 146);
 IPAddress gateway(10, 255, 146, 1);
 IPAddress subnet(255, 255, 255, 0);
-
 WebServer server(80);
 
 // ========================================
@@ -92,7 +91,7 @@ struct EdgeEvent {
 };
 
 EdgeEvent events[MAX_EDGES];
-
+events
 volatile int edgeCount = 0;
 volatile int fallingCount = 0;
 volatile int risingCount = 0;
@@ -1240,7 +1239,8 @@ void setup() {
   // ======================================
   // GERBANG
   // ======================================
-
+  delay(5000);
+  Serial.println("masuk setup");
   pinMode(
     GATE_PIN,
     OUTPUT
@@ -1412,6 +1412,8 @@ void setup() {
   Serial.println(
     "[GATE] OPEN"
   );
+  delay(10000);
+  Serial.println("setup selesai");
 }
 
 // ========================================
@@ -1419,7 +1421,8 @@ void setup() {
 // ========================================
 
 void loop() {
-
+  delay(2000);
+  Serial.println("masuk Loop");
   // ======================================
   // HTTP SERVER
   // ======================================

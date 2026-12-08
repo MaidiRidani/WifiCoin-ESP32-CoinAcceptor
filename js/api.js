@@ -1,5 +1,4 @@
-const ESP32_IP = "10.255.146.146";
-
+const ESP32_IP = "172.21.128.146";
 
 // =====================================================
 // STATE KOIN
@@ -968,7 +967,7 @@ async function requestCoinMachineAccess(userId) {
     try {
 
         const url =
-            `http://${ESP32_IP}/api/coin/access?id=${encodeURIComponent(userId)}&gate=OPEN`;
+            `http://${ESP32_IP}/api/aksesgate?id=${encodeURIComponent(userId)}&gate=OPEN`;
 
 
         console.log(
@@ -1029,7 +1028,7 @@ async function requestCoinMachineAccess(userId) {
 
 
         const result =
-            JSON.parse(responseText);
+        JSON.parse(responseText);
 
         console.log(
             "[ACCESS] JSON RESPONSE:",
@@ -1046,7 +1045,6 @@ async function requestCoinMachineAccess(userId) {
         // =========================================
         // AKSES DITERIMA
         // =========================================
-
         if (result.success === true) {
 
             console.log(

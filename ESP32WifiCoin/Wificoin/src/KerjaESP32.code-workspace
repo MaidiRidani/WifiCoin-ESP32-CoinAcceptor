@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"name": "Wificoin",
+			"path": ".."
+		},
+		{
+			"path": "../../../ESP32"
+		},
+		{
+			"path": "../../.."
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "wificoin"
+	}
+}

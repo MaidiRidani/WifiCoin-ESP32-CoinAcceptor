@@ -737,7 +737,7 @@ async function openCoinMachine() {
     // ========================================
     // AKSES GAGAL
     // ========================================
-
+    console.log("ini result succes" + result.success);
     if (
         result.success !== true
     ) {
@@ -745,7 +745,7 @@ async function openCoinMachine() {
         if (result.networkError) {
 
             alert(
-                "Tidak dapat menghubungi mesin koin."
+                "Tidak dapat menghubungi mesin koingg."
             );
 
         } else {
